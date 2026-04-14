@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>免费部署静态网页 · 指南</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    /* ── 顶部 Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #1e40af 0%, #6d28d9 60%, #0f172a 100%);
+      color: #fff;
+      text-align: center;
+      padding: 72px 24px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 50%, rgba(99,102,241,0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(139,92,246,0.25) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.7);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.7;
+      position: relative;
+    }
+
+    /* ── 主体内容 ── */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+    }
+
+    /* ── 对比表格 ── */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: block;
+      width: 4px; height: 18px;
+      background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+      border-radius: 2px;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 56px;
+      font-size: 0.9rem;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+    }
+
+    .compare-table thead tr {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .compare-table th {
+      padding: 14px 18px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .compare-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .compare-table tbody tr:last-child td { border-bottom: none; }
+
+    .compare-table tbody tr:hover { background: #f8fafc; }
+
+    .stars { color: #f59e0b; letter-spacing: 1px; font-size: 0.85rem; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .tag-green  { background: #dcfce7; color: #15803d; }
+    .tag-blue   { background: #dbeafe; color: #1d4ed8; }
+    .tag-orange { background: #ffedd5; color: #c2410c; }
+    .tag-purple { background: #ede9fe; color: #7c3aed; }
+
+    /* ── 方案卡片 ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 20px;
+      margin-bottom: 56px;
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    .plan-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .plan-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    }
+
+    .plan-card.recommended {
+      border-color: #6d28d9;
+      box-shadow: 0 0 0 2px rgba(109,40,217,0.15), 0 4px 20px rgba(109,40,217,0.1);
+    }
+
+    .card-header {
+      padding: 20px 22px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .card-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .card-header-info { flex: 1; }
+
+    .card-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rec-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #6d28d9, #3b82f6);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+
+    .card-url {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .card-body { padding: 18px 22px; }
+
+    /* 步骤列表 */
+    .steps {
+      list-style: none;
+      margin-bottom: 16px;
+    }
+
+    .steps li {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 0.875rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .step-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: #fff;
+    }
+
+    .pros-cons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 0.8rem;
+    }
+
+    .pros h4, .cons h4 {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .pros h4 { color: #15803d; }
+    .cons h4 { color: #b45309; }
+
+    .pros ul, .cons ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pros li::before { content: '✓ '; color: #16a34a; font-weight: 700; }
+    .cons li::before { content: '△ '; color: #d97706; font-weight: 700; }
+    .pros li, .cons li { color: #475569; line-height: 1.5; }
+
+    /* ── 推荐建议 ── */
+    .recommend-section {
+      background: linear-gradient(135deg, #ede9fe 0%, #dbeafe 100%);
+      border-radius: 16px;
+      padding: 28px 32px;
+      border: 1px solid #c4b5fd;
+    }
+
+    .recommend-section h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #4c1d95;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .recommend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .recommend-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .recommend-item .scene {
+      color: #4c1d95;
+      font-weight: 600;
+      min-width: 180px;
+    }
+
+    .recommend-item .arrow {
+      color: #7c3aed;
+      font-weight: 700;
+    }
+
+    .recommend-item .solution {
+      color: #1e40af;
+      font-weight: 600;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 32px 0 48px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">🚀 Static Site Deployment Guide</div>
+    <h1>免费部署静态网页</h1>
+    <p>4 种主流免费方案对比，30 秒到 5 分钟，让你的页面拥有一个公开可访问的网址</p>
+  </div>
+
+  <div class="container">
+
+    <!-- 对比表 -->
+    <div class="section-title">方案总览对比</div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>平台</th>
+          <th>上手难度</th>
+          <th>国内访问</th>
+          <th>需要注册</th>
+          <th>推荐指数</th>
+          <th>适合场景</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>GitHub Pages</strong></td>
+          <td><span class="tag tag-blue">⭐⭐ 中等</span></td>
+          <td>一般</td>
+          <td><span class="tag tag-orange">需要</span></td>
+          <td><span class="stars">★★★★☆</span></td>
+          <td>长期维护项目</td>
+        </tr>
+        <tr>
+          <td><strong>Vercel</strong></td>
+          <td><span class="tag tag-green">⭐ 简单</span></td>
+          <td>快</td>
+          <td><span class="tag tag-orange">需要</span></td>
+          <td><span class="stars">★★★★★</span></td>
+          <td>每天自动更新</td>
+        </tr>
+        <tr>
+          <td><strong>Netlify Drop</strong></td>
+          <td><span class="tag tag-green">⭐ 最简单</span></td>
+          <td>快</td>
+          <td><span class="tag tag-green">不需要</span></td>
+          <td><span class="stars">★★★★☆</span></td>
+          <td>快速分享</td>
+        </tr>
+        <tr>
+          <td><strong>Cloudflare Pages</strong></td>
+          <td><span class="tag tag-orange">⭐⭐⭐ 较复杂</span></td>
+          <td>最快</td>
+          <td><span class="tag tag-orange">需要</span></td>
+          <td><span class="stars">★★★★☆</span></td>
+          <td>国内访问优先</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 方案卡片 -->
+    <div class="section-title">详细步骤</div>
+    <div class="cards-grid">
+
+      <!-- GitHub Pages -->
+      <div class="plan-card">
+        <div class="card-header">
+          <div class="card-icon" style="background:#f0f9ff;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#1e293b"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </div>
+          <div class="card-header-info">
+            <div class="card-name">GitHub Pages</div>
+            <div class="card-url">https://用户名.github.io/仓库名</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="steps">
+            <li>
+              <span class="step-num" style="background:#1e293b;">1</span>
+              注册 <a href="https://github.com" target="_blank" style="color:#3b82f6;">github.com</a> 账号
+            </li>
+            <li>
+              <span class="step-num" style="background:#1e293b;">2</span>
+              新建仓库，上传 HTML 文件并重命名为 <code style="background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:0.8rem;">index.html</code>
+            </li>
+            <li>
+              <span class="step-num" style="background:#1e293b;">3</span>
+              进入仓库 Settings → Pages → 选择分支 main → 保存
+            </li>
+            <li>
+              <span class="step-num" style="background:#1e293b;">4</span>
+              等待约 1 分钟，链接自动生效
+            </li>
+          </ul>
+          <div class="pros-cons">
+            <div class="pros">
+              <h4>优点</h4>
+              <ul>
+                <li>完全免费稳定</li>
+                <li>无流量限制</li>
+                <li>可绑定自定义域名</li>
+              </ul>
+            </div>
+            <div class="cons">
+              <h4>注意</h4>
+              <ul>
+                <li>需要 GitHub 账号</li>
+                <li>国内偶尔访问慢</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vercel -->
+      <div class="plan-card recommended">
+        <div class="card-header">
+          <div class="card-icon" style="background:#fafafa;border:1px solid #e2e8f0;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#000"><path d="M24 22.525H0l12-21.05 12 21.05z"/></svg>
+          </div>
+          <div class="card-header-info">
+            <div class="card-name">
+              Vercel
+              <span class="rec-badge">推荐</span>
+            </div>
+            <div class="card-url">https://项目名.vercel.app</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="steps">
+            <li>
+              <span class="step-num" style="background:#6d28d9;">1</span>
+              访问 <a href="https://vercel.com" target="_blank" style="color:#6d28d9;">vercel.com</a>，用 GitHub 账号登录
+            </li>
+            <li>
+              <span class="step-num" style="background:#6d28d9;">2</span>
+              点击 "Add New → Project"，连接 GitHub 仓库
+            </li>
+            <li>
+              <span class="step-num" style="background:#6d28d9;">3</span>
+              直接点击 Deploy，约 30 秒完成
+            </li>
+            <li>
+              <span class="step-num" style="background:#6d28d9;">4</span>
+              之后每次推送代码，自动更新网站
+            </li>
+          </ul>
+          <div class="pros-cons">
+            <div class="pros">
+              <h4>优点</h4>
+              <ul>
+                <li>操作最简单</li>
+                <li>国内访问快</li>
+                <li>推送自动部署</li>
+              </ul>
+            </div>
+            <div class="cons">
+              <h4>注意</h4>
+              <ul>
+                <li>需要注册账号</li>
+                <li>需配合 GitHub</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Netlify Drop -->
+      <div class="plan-card">
+        <div class="card-header">
+          <div class="card-icon" style="background:#ecfdf5;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="card-header-info">
+            <div class="card-name">Netlify Drop</div>
+            <div class="card-url">https://随机名.netlify.app</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="steps">
+            <li>
+              <span class="step-num" style="background:#059669;">1</span>
+              打开 <a href="https://app.netlify.com/drop" target="_blank" style="color:#059669;">app.netlify.com/drop</a>
+            </li>
+            <li>
+              <span class="step-num" style="background:#059669;">2</span>
+              将 HTML 文件或整个文件夹直接<strong>拖拽</strong>进页面
+            </li>
+            <li>
+              <span class="step-num" style="background:#059669;">3</span>
+              立刻获得一个公开链接，无需注册
+            </li>
+          </ul>
+          <div class="pros-cons">
+            <div class="pros">
+              <h4>优点</h4>
+              <ul>
+                <li>零注册，最快上手</li>
+                <li>30 秒拿到链接</li>
+                <li>登录后永久免费</li>
+              </ul>
+            </div>
+            <div class="cons">
+              <h4>注意</h4>
+              <ul>
+                <li>不登录 24h 过期</li>
+                <li>链接名称随机</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cloudflare Pages -->
+      <div class="plan-card">
+        <div class="card-header">
+          <div class="card-icon" style="background:#fff7ed;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M18.36 6.64a9 9 0 1 1-12.73 0" stroke="#f97316" stroke-width="2" stroke-linecap="round"/><path d="M12 2v10" stroke="#f97316" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="card-header-info">
+            <div class="card-name">Cloudflare Pages</div>
+            <div class="card-url">https://项目名.pages.dev</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <ul class="steps">
+            <li>
+              <span class="step-num" style="background:#f97316;">1</span>
+              注册 <a href="https://cloudflare.com" target="_blank" style="color:#f97316;">cloudflare.com</a> 账号
+            </li>
+            <li>
+              <span class="step-num" style="background:#f97316;">2</span>
+              进入 Pages → Create a project → 连接 GitHub 仓库
+            </li>
+            <li>
+              <span class="step-num" style="background:#f97316;">3</span>
+              配置构建选项（静态 HTML 无需构建），点击 Deploy
+            </li>
+            <li>
+              <span class="step-num" style="background:#f97316;">4</span>
+              部署完成，获得 pages.dev 链接
+            </li>
+          </ul>
+          <div class="pros-cons">
+            <div class="pros">
+              <h4>优点</h4>
+              <ul>
+                <li>国内访问最快</li>
+                <li>全球 CDN 节点</li>
+                <li>可绑定自定义域名</li>
+              </ul>
+            </div>
+            <div class="cons">
+              <h4>注意</h4>
+              <ul>
+                <li>配置步骤较多</li>
+                <li>需要 GitHub</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 推荐建议 -->
+    <div class="section-title">我该选哪个？</div>
+    <div class="recommend-section">
+      <h3>💡 按场景推荐</h3>
+      <div class="recommend-list">
+        <div class="recommend-item">
+          <span class="scene">想最快拿到链接</span>
+          <span class="arrow">→</span>
+          <span class="solution">Netlify Drop，拖进去 30 秒搞定</span>
+        </div>
+        <div class="recommend-item">
+          <span class="scene">长期维护、每天自动更新</span>
+          <span class="arrow">→</span>
+          <span class="solution">Vercel，连接 GitHub 推送自动部署</span>
+        </div>
+        <div class="recommend-item">
+          <span class="scene">国内访问速度优先</span>
+          <span class="arrow">→</span>
+          <span class="solution">Cloudflare Pages，全球 CDN 最快</span>
+        </div>
+        <div class="recommend-item">
+          <span class="scene">长期免费 + 自定义域名</span>
+          <span class="arrow">→</span>
+          <span class="solution">GitHub Pages，稳定无限制</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">by allen · 静态网站免费部署指南</div>
+
+</body>
+</html>
